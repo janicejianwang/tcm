@@ -16,3 +16,17 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: cmedicine-d9c99
           channelId: live
+  # 推拿学堂：单独的网址 https://tuina-xuetang.web.app （同一个 Firebase 项目里的第二个站点）
+  tuina:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy 推拿学堂
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx -y firebase-tools@13 hosting:sites:create tuina-xuetang --project cmedicine-d9c99 --non-interactive || echo "site exists or cannot create"
+          npx -y firebase-tools@13 deploy --only hosting --config firebase-tuina.json --project cmedicine-d9c99 --non-interactive
